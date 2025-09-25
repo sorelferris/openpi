@@ -66,7 +66,7 @@ def create_trained_policy(
     # Determine the device to use for PyTorch models
     if is_pytorch and pytorch_device is None:
         try:
-            import torch
+            import torch  # noqa
 
             pytorch_device = "cuda" if torch.cuda.is_available() else "cpu"
         except ImportError:
