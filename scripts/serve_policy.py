@@ -18,6 +18,7 @@ class EnvMode(enum.Enum):
     ALOHA_SIM = "aloha_sim"
     DROID = "droid"
     LIBERO = "libero"
+    NOVA = "nova"  # self-defined environment
 
 
 @dataclasses.dataclass
@@ -72,6 +73,10 @@ DEFAULT_CHECKPOINT: dict[EnvMode, Checkpoint] = {
     EnvMode.LIBERO: Checkpoint(
         config="pi05_libero",
         dir="gs://openpi-assets/checkpoints/pi05_libero",
+    ),
+    EnvMode.NOVA: Checkpoint(
+        config="pi05_nova",
+        dir="gs://openpi-assets/checkpoints/pi05_libero",  # temporarly use libero checkpoint
     ),
 }
 
