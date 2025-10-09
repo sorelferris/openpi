@@ -43,6 +43,7 @@ dependencies = [
     "gym>=0.26.2",
     "tensorflow-datasets>=4.9.9",
     "tensorflow>=2.15.0",
+    "rosbags>=0.10.11",
 ]
 
 

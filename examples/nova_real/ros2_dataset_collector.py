@@ -9,7 +9,6 @@ the collected data as a LeRobot dataset for training with OpenPI models.
 import atexit
 from collections import deque
 from dataclasses import dataclass
-from pathlib import Path
 import time
 
 from cv_bridge import CvBridge

@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from pathlib import Path
-import tyro
 
 import cv2
 from lerobot.common.datasets.lerobot_dataset import LeRobotDataset
@@ -8,19 +7,20 @@ import numpy as np
 from rosbags.highlevel import AnyReader
 from rosbags.typesys import Stores
 from rosbags.typesys import get_typestore
+import tyro
 
 
 class RosbagReader:
     def __init__(self, bag_path: Path, typestore=None):
-        if typestore is None:
-            typestore = get_typestore(Stores.ROS2_HUMBLE)
         self.bag_path = bag_path
+        self.typestore = get_typestore(Stores.ROS2_HUMBLE) if typestore is None else typestore
         self.reader = AnyReader([self.bag_path])
         self.reader.open()
+
         self.topics = self.reader.topics
 
     def deserialize(self, rawdata, msgtype):
-        return self.reader.deserialize(rawdata, msgtype)
+        return self.typestore.deserialize_cdr(rawdata, msgtype)
 
     def read_messages(self, topic_name):
         if topic_name not in self.topics:
@@ -73,7 +73,7 @@ def convert_rosbag_to_lerobot(bag_path: Path, dataset_name: str, fps: int = 10):
     # Create LeRobot dataset
     import os
 
-    os.makedirs(f"~/data/lerobot_datasets/{dataset_name}", exist_ok=True)
+    os.makedirs(f"data/lerobot_datasets/{dataset_name}", exist_ok=True)
 
     dataset = LeRobotDataset.create(
         repo_id=dataset_name,
@@ -86,8 +86,8 @@ def convert_rosbag_to_lerobot(bag_path: Path, dataset_name: str, fps: int = 10):
 
     # Topic mappings
     image_topic = "/camera/d435i_head/color/image_raw"
-    wrist_image_topic = "/camera/left_wrist/color/image_raw"  # Adjust as needed
-    joint_state_topic = "/joint_states"
+    wrist_image_topic = "/camera/d435i_head/color/camera_info"  # Adjust as needed
+    joint_state_topic = "/dual_arm_robot/joint_states"
     action_topic = "/action"  # If actions are available in the bag
 
     # Synchronize data from multiple topics
@@ -200,15 +200,19 @@ def convert_rosbag_to_lerobot(bag_path: Path, dataset_name: str, fps: int = 10):
 
 @dataclass
 class Args:
+    """Command line arguments."""
+
+    # Path to the ROS bag file
     bag_path: Path
-    dataset_name: str = "nova_rosbag_dataset"
+    # Name of the output LeRobot dataset
+    dataset_name: str = "nova_dataset"
+    # Frames per second to sample from the bag
     fps: int = 10
 
 
-def main():
-    args = tyro.cli(Args)
+def main(args: Args) -> None:
     convert_rosbag_to_lerobot(args.bag_path, args.dataset_name, args.fps)
 
 
 if __name__ == "__main__":
-    main()
+    main(tyro.cli(Args))
